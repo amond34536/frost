@@ -1,902 +1,504 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RP 법률 벌금 및 구금 계산기</title>
-    <style>
-        :root {
-            --primary-color: #2c3e50;
-            --accent-color: #3498db;
-            --bg-color: #f4f7f6;
-            --card-bg: #ffffff;
-            --text-color: #333333;
-            --border-color: #e0e0e0;
-            --danger-color: #e74c3c;
-            --success-color: #2ecc71;
-            --warning-color: #f39c12;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 380px;
-            gap: 20px;
-        }
-
-        @media (max-width: 900px) {
-            .container {
-                grid-template-columns: 1fr;
+    <title>법률 계산기 | 프로스트 RP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#F8F9FA',
+                            dark: '#121212',
+                            accent: '#6366F1', // 모던 인디고 포인트
+                            border: '#E5E7EB'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['GmarketSans', 'sans-serif'],
+                    }
+                }
             }
         }
-
-        header {
-            grid-column: 1 / -1;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 20px 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
+    </script>
+    <!-- Gmarket Sans 폰트 CDN 로드 -->
+    <link href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff" rel="stylesheet" type="text/css">
+    <style>
+        @font-face {
+            font-family: 'GmarketSans';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
+            font-weight: 500;
+            font-style: normal;
         }
-
-        header h1 {
-            font-size: 1.8rem;
+        @font-face {
+            font-family: 'GmarketSans';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
             font-weight: 700;
+            font-style: normal;
         }
-
-        .tab-buttons {
-            display: flex;
-            gap: 10px;
-            background: rgba(255,255,255,0.1);
-            padding: 5px;
-            border-radius: 8px;
+        @font-face {
+            font-family: 'GmarketSans';
+            src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');
+            font-weight: 300;
+            font-style: normal;
         }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            color: white;
-            padding: 8px 18px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.3s ease;
+        body {
+            font-family: 'GmarketSans', sans-serif;
         }
-
-        .tab-btn.active {
-            background-color: var(--accent-color);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        /* Custom Checkbox Style */
+        .crime-checkbox:checked + div {
+            border-color: #6366F1;
+            background-color: #EEF2FF;
         }
-
-        .main-content {
-            background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        .crime-checkbox:checked + div .check-icon {
+            opacity: 1;
         }
-
-        .search-box {
-            margin-bottom: 20px;
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
         }
-
-        .search-box input {
-            width: 100%;
-            padding: 12px 16px;
-            font-size: 1rem;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            outline: none;
-            transition: border-color 0.3s;
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
         }
-
-        .search-box input:focus {
-            border-color: var(--accent-color);
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db; 
+            border-radius: 10px;
         }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .law-category {
-            margin-bottom: 25px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .law-category-title {
-            background-color: #f8f9fa;
-            padding: 12px 18px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .law-item {
-            display: flex;
-            align-items: flex-start;
-            padding: 12px 18px;
-            border-bottom: 1px solid #f0f0f0;
-            transition: background-color 0.2s;
-        }
-
-        .law-item:last-child {
-            border-bottom: none;
-        }
-
-        .law-item:hover {
-            background-color: #f9fbfd;
-        }
-
-        .law-item input[type="checkbox"] {
-            margin-top: 4px;
-            margin-right: 12px;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            accent-color: var(--accent-color);
-        }
-
-        .law-details {
-            flex-grow: 1;
-        }
-
-        .law-title {
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: #2c3e50;
-            margin-bottom: 4px;
-        }
-
-        .law-desc {
-            font-size: 0.85rem;
-            color: #666;
-            margin-bottom: 4px;
-        }
-
-        .law-penalty {
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--accent-color);
-        }
-
-        .law-penalty .bad-rp {
-            color: var(--danger-color);
-        }
-
-        /* Sidebar Result Panel */
-        .sidebar {
-            position: sticky;
-            top: 20px;
-            height: fit-content;
-        }
-
-        .result-card {
-            background-color: var(--card-bg);
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-            border: 2px solid var(--primary-color);
-        }
-
-        .result-title {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 12px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .reset-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            cursor: pointer;
-        }
-
-        .people-counter {
-            background-color: #f8f9fa;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .people-counter label {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .people-counter input {
-            width: 70px;
-            padding: 6px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .selected-list {
-            max-height: 200px;
-            overflow-y: auto;
-            margin-bottom: 20px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 10px;
-            background: #fafafa;
-        }
-
-        .selected-item {
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-            padding-bottom: 6px;
-            border-bottom: 1px dashed #ddd;
-        }
-
-        .selected-item:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-
-        .bail-section {
-            background-color: #eef7fe;
-            border: 1px solid #b6e0fe;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-
-        .bail-toggle {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            color: #1b6ec2;
-            cursor: pointer;
-            margin-bottom: 10px;
-        }
-
-        .bail-toggle input {
-            width: 16px;
-            height: 16px;
-        }
-
-        .bail-inputs {
-            display: none;
-            margin-top: 10px;
-            gap: 10px;
-            flex-direction: column;
-        }
-
-        .bail-inputs.active {
-            display: flex;
-        }
-
-        .bail-input-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.85rem;
-        }
-
-        .bail-input-group input {
-            width: 80px;
-            padding: 4px 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            text-align: right;
-        }
-
-        .summary-box {
-            border-top: 2px dashed var(--border-color);
-            padding-top: 15px;
-        }
-
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 0.95rem;
-        }
-
-        .summary-row.total {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            border-top: 1px solid var(--border-color);
-            padding-top: 10px;
-            margin-top: 10px;
-        }
-
-        .summary-row.bail-total {
-            color: #27ae60;
-            font-weight: 700;
-        }
-
-        .summary-row.bad-rp-row {
-            color: var(--danger-color);
-            font-weight: 700;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            margin-left: 6px;
-        }
-
-        .badge-link {
-            background-color: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffeeba;
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af; 
         }
     </style>
 </head>
-<body>
+<body class="bg-brand-bg text-brand-dark antialiased selection:bg-brand-accent selection:text-white pb-20">
 
-    <div class="container">
-        <header>
-            <h1>RP 법률 벌금 & 구금 계산기</h1>
-            <div class="tab-buttons">
-                <button class="tab-btn active" onclick="switchTab('official')">공무원 법률</button>
-                <button class="tab-btn" onclick="switchTab('story')">스토리 RP 법률</button>
-            </div>
-        </header>
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-[#F8F9FA]/80 backdrop-blur-md border-b border-gray-200/60">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="text-lg font-bold tracking-wider text-brand-dark">⚖️ 법률 계산기</a>
+            <div class="text-sm font-medium text-gray-500">by.킬</div>
+        </div>
+    </header>
 
-        <!-- Main Content -->
-        <div class="main-content">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="조항, 죄목, 키워드로 검색 (예: 살인, 도주, 9조)..." onkeyup="filterLaws()">
-            </div>
-
-            <!-- Tab 1: 공무원 법률 -->
-            <div id="official" class="tab-content active">
-                <div id="officialLawContainer"></div>
-            </div>
-
-            <!-- Tab 2: 스토리 RP 법률 -->
-            <div id="story" class="tab-content">
-                <div id="storyLawContainer"></div>
-            </div>
+    <main class="pt-24 max-w-7xl mx-auto px-6 flex flex-col lg:flex-row gap-8 relative">
+        
+        <!-- Left Column: Crime List -->
+        <div class="w-full lg:w-2/3 space-y-8" id="crime-container">
+            <!-- Categories will be injected here by JS -->
         </div>
 
-        <!-- Sidebar Calculation -->
-        <div class="sidebar">
-            <div class="result-card">
-                <div class="result-title">
-                    <span>계산 결과</span>
-                    <button class="reset-btn" onclick="resetAll()">초기화</button>
+        <!-- Right Column: Sticky Calculator -->
+        <div class="w-full lg:w-1/3 relative">
+            <div class="sticky top-24 bg-white rounded-3xl p-6 md:p-8 border border-gray-200 shadow-sm flex flex-col gap-6">
+                <div>
+                    <span class="text-xs text-brand-accent font-bold uppercase tracking-widest">CALCULATOR</span>
+                    <h2 class="text-2xl font-bold mt-1 mb-4">계산 결과</h2>
                 </div>
 
-                <!-- 공무원 법률 탭에서는 인원수 입력란 숨김 -->
-                <div class="people-counter" id="peopleCounter" style="display: none;">
-                    <label for="peopleCount">참여/적용 인원</label>
-                    <div>
-                        <input type="number" id="peopleCount" value="1" min="1" max="50" onchange="calculateTotal()"> 명
-                    </div>
-                </div>
-
-                <div class="selected-list" id="selectedList">
-                    <div style="color: #999; text-align: center; font-size: 0.85rem; padding: 20px 0;">
-                        선택된 항목이 없습니다.
-                    </div>
-                </div>
-
-                <!-- Bail Section (Only for Official Laws) -->
-                <div class="bail-section" id="bailSection">
-                    <label class="bail-toggle">
-                        <input type="checkbox" id="bailCheckbox" onchange="toggleBail()">
-                        <span>보석금 제도 적용 (공무원 법률)</span>
+                <!-- Options -->
+                <div class="bg-gray-50 rounded-2xl p-5 border border-gray-100 space-y-4">
+                    <label class="flex items-center space-x-3 cursor-pointer group">
+                        <input type="checkbox" id="newbie-check" class="w-5 h-5 text-brand-accent border-gray-300 rounded focus:ring-brand-accent transition-colors">
+                        <span class="text-sm font-bold text-gray-700 group-hover:text-black transition-colors">🌱 뉴비 혜택 적용 (벌금/보석금 50% 감면)</span>
                     </label>
-                    <div style="font-size: 0.75rem; color: #666; margin-left: 24px;">
-                        * 최소 구금시간 5분 제외 / 1분당 500만원
-                    </div>
-                    <div class="bail-inputs" id="bailInputs">
-                        <div class="bail-input-group">
-                            <span>보석 구금 감형:</span>
-                            <div>
-                                <input type="number" id="bailMinutes" value="0" min="0" onchange="calculateTotal()"> 분
-                            </div>
+
+                    <hr class="border-gray-200">
+
+                    <div class="space-y-3">
+                        <span class="text-sm font-bold text-gray-700 block">보석금 옵션 (1분당 5,000,000원)</span>
+                        <div class="flex gap-4 text-sm">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="radio" name="bail-type" value="none" checked class="w-4 h-4 text-brand-accent">
+                                <span>사용 안함</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="radio" name="bail-type" value="full" class="w-4 h-4 text-brand-accent">
+                                <span>풀보석금</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="radio" name="bail-type" value="custom" class="w-4 h-4 text-brand-accent">
+                                <span>그냥 보석금 (일부)</span>
+                            </label>
+                        </div>
+                        <div id="custom-bail-container" class="hidden mt-2 flex items-center gap-2">
+                            <input type="number" id="custom-bail-input" min="0" value="0" class="w-20 px-3 py-1 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-brand-accent">
+                            <span class="text-sm text-gray-500">분 감면</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="summary-box">
-                    <div class="summary-row">
-                        <span>1인당 기본 벌금:</span>
-                        <span id="perPersonFine">0 원</span>
+                <!-- Real-time Result -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm text-gray-500">
+                        <span>선택된 범죄 합산 구금</span>
+                        <span id="raw-jail">0분</span>
                     </div>
-                    <div class="summary-row">
-                        <span>1인당 기본 구금:</span>
-                        <span id="perPersonDetention">0 분</span>
-                    </div>
-                    <div class="summary-row bail-total" id="perPersonBailRow" style="display:none;">
-                        <span>1인당 보석금:</span>
-                        <span id="perPersonBail">0 원</span>
-                    </div>
-                    <div class="summary-row" id="perPersonFinalDetentionRow" style="display:none;">
-                        <span>1인당 최종 남은 구금:</span>
-                        <span id="perPersonFinalDetention">0 분</span>
+                    <div class="flex justify-between items-center text-sm text-gray-500 pb-3 border-b border-gray-100">
+                        <span>선택된 범죄 합산 벌금</span>
+                        <span id="raw-fine">0원</span>
                     </div>
 
-                    <div class="summary-row bad-rp-row" id="badRpRow" style="display:none;">
-                        <span>특수 처벌:</span>
-                        <span>BAD-RP (관리자 이관)</span>
+                    <div class="flex justify-between items-center pt-2">
+                        <span class="text-base font-bold text-gray-800">최종 부과 벌금</span>
+                        <span id="final-fine" class="text-xl font-bold text-brand-accent">0원</span>
                     </div>
-
-                    <div class="summary-row total">
-                        <span>총합 벌금 (전체):</span>
-                        <span id="totalFine">0 원</span>
-                    </div>
-                    <div class="summary-row total bail-total" id="totalBailRow" style="display:none;">
-                        <span>총합 보석금 (전체):</span>
-                        <span id="totalBail">0 원</span>
-                    </div>
-                    <div class="summary-row total" style="color: #e67e22;">
-                        <span>총합 구금시간 (1인당):</span>
-                        <span id="totalDetention">0 분</span>
+                    <div class="flex justify-between items-center">
+                        <span class="text-base font-bold text-gray-800">최종 집행 구금</span>
+                        <div class="text-right">
+                            <span id="final-jail" class="text-xl font-bold text-red-500">0분</span>
+                            <div id="jail-warning" class="text-xs text-gray-400 hidden">(최대 160분 제한 적용)</div>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Reset Button -->
+                <button id="reset-btn" class="w-full py-3 mt-4 rounded-xl bg-brand-dark text-white font-bold hover:bg-gray-800 transition-colors">
+                    초기화
+                </button>
             </div>
         </div>
-    </div>
+    </main>
 
     <script>
-        // Law Data Structure
-        const officialLaws = [
+        // Data Structure
+        const lawData = [
             {
                 category: "[ 제 1조 ] 살인죄",
-                items: [
-                    { id: "off_1_1", name: "[제1조 1항] 시민 살인", fine: 70000000, detention: 15, desc: "시민을 고의적으로 살해한 경우" },
-                    { id: "off_1_2", name: "[제1조 2항] 공무원 살인", fine: 100000000, detention: 20, desc: "경찰청 및 보안국 등 공무원 살해" },
-                    { id: "off_1_3", name: "[제1조 3항] 청부살인", fine: 100000000, detention: 20, desc: "살인 의뢰, 대가 수령, 가담자 동일 처벌" },
-                    { id: "off_1_4", name: "[제1조 4항] 연쇄살인", fine: 0, detention: 0, badRp: true, desc: "다수 반복 살해 (BAD-RP 처리)" },
-                    { id: "off_1_5", name: "[제1조 5항] 시민 살인미수", fine: 40000000, detention: 15, desc: "시민 대상 살인 시도 후 생존" },
-                    { id: "off_1_6", name: "[제1조 6항] 공무원 살인미수", fine: 50000000, detention: 20, desc: "공무원 대상 살인 시도 후 생존" },
-                    { id: "off_1_7", name: "[제1조 7항] 살인미수 합의", fine: 0, detention: 0, desc: "최대 합의금 5천만원 (직접 살인은 합의 불가)" }
+                crimes: [
+                    { name: "시민 살인", fine: 70000000, jail: 15 },
+                    { name: "공무원 살인", fine: 100000000, jail: 20 },
+                    { name: "청부살인", fine: 100000000, jail: 20 },
+                    { name: "시민 살인미수", fine: 40000000, jail: 15 },
+                    { name: "공무원 살인미수", fine: 50000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 2조 ] 폭행죄",
-                items: [
-                    { id: "off_2_1", name: "[제2조 1항] 시민 폭행", fine: 30000000, detention: 15, desc: "시민 대상 폭행 (주먹, 근접무기 등)" },
-                    { id: "off_2_2", name: "[제2조 2항] 공무원 폭행", fine: 50000000, detention: 20, desc: "공무 수행 중인 공무원 폭행" },
-                    { id: "off_2_3", name: "[제2조 3항] 폭행 유도 및 가담", fine: 10000000, detention: 20, autoSelect: ["off_13_1"], desc: "공무원 법률 제13조 1항(공모) 자동 연동" },
-                    { id: "off_2_4", name: "[제2조 4항] 집단폭행", fine: 0, detention: 0, badRp: true, desc: "2인 이상 집단 폭행 (BAD-RP 처리)" }
+                crimes: [
+                    { name: "시민 폭행", fine: 30000000, jail: 15 },
+                    { name: "공무원 폭행", fine: 50000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 4조 ] 절도죄",
-                items: [
-                    { id: "off_4_1", name: "[제4조 1항] 시민 소유 이동수단 절도", fine: 30000000, detention: 15, desc: "시민 차량 무단 절취" },
-                    { id: "off_4_2", name: "[제4조 2항] 공무원 소유 이동수단 절도", fine: 100000000, detention: 25, desc: "공무원 소유 차량 및 이동수단 절취" }
+                crimes: [
+                    { name: "시민 소유 이동수단 절도", fine: 30000000, jail: 15 },
+                    { name: "공무원 소유 이동수단 절도", fine: 100000000, jail: 25 }
                 ]
             },
             {
                 category: "[ 제 5조 ] 납치죄",
-                items: [
-                    { id: "off_5_1", name: "[제5조 1항] 시민 납치 및 감금", fine: 50000000, detention: 20, desc: "시민 강제 이동 및 감금 (합의 불가)" },
-                    { id: "off_5_2", name: "[제5조 2항] 시민 납치 후 살인", fine: 70000000, detention: 15, autoSelect: ["off_1_1"], desc: "시민 살인죄(제1조 1항) 적용" },
-                    { id: "off_5_3", name: "[제5조 3항] 공무원 납치 후 살인", fine: 100000000, detention: 20, autoSelect: ["off_1_2"], desc: "공무원 살인죄(제1조 2항) 적용" },
-                    { id: "off_5_4", name: "[제5조 4항] 시민 납치 후 살인미수", fine: 40000000, detention: 15, autoSelect: ["off_1_5"], desc: "시민 살인미수(제1조 5항) 적용" },
-                    { id: "off_5_5", name: "[제5조 5항] 공무원 납치 후 살인미수", fine: 50000000, detention: 20, autoSelect: ["off_1_6"], desc: "공무원 살인미수(제1조 6항) 적용" }
+                crimes: [
+                    { name: "시민 납치 및 감금", fine: 50000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 6조 ] 불법물품소지죄",
-                items: [
-                    { id: "off_6_1", name: "[제6조 1항] 불법물품 소지", fine: 50000000, detention: 20, desc: "마약, C4, 검은돈, 보석 등 소지" },
-                    { id: "off_6_2", name: "[제6조 2항] 불법무기 소지", fine: 50000000, detention: 25, desc: "총기류, 공격용 근접무기 등 소지" },
-                    { id: "off_6_3", name: "[제6조 3항] 불법물품 밀매 및 거래", fine: 40000000, detention: 10, desc: "불법물품 판매, 전달, 거래" },
-                    { id: "off_6_4", name: "[제6조 4항] 불법무기 밀매 및 거래", fine: 40000000, detention: 15, desc: "불법무기 판매, 전달, 거래" }
+                crimes: [
+                    { name: "불법물품 소지", fine: 50000000, jail: 20 },
+                    { name: "불법무기 소지", fine: 50000000, jail: 25 },
+                    { name: "불법물품 밀매 및 거래", fine: 40000000, jail: 10 },
+                    { name: "불법무기 밀매 및 거래", fine: 40000000, jail: 15 }
                 ]
             },
             {
-                category: "[ 제 7조 ] 사기죄",
-                items: [
-                    { id: "off_7_1", name: "[제7조 1항] 시민 대상 사기", fine: 20000000, detention: 20, desc: "시민 기망 피해 발생 (거래사기는 BAD-RP)" },
-                    { id: "off_7_2", name: "[제7조 2항] 공무원 대상 사기", fine: 30000000, detention: 25, desc: "공무원 대상 허위정보 제공 및 기망" },
-                    { id: "off_7_3", name: "[제7조 3항] 공무원 사칭", fine: 100000000, detention: 25, desc: "복장, 명칭, 권한 사칭" },
-                    { id: "off_7_4", name: "[제7조 4항] 누명 씌우기", fine: 20000000, detention: 20, desc: "타인에게 허위사실로 범죄 뒤집어씌움" },
-                    { id: "off_7_5", name: "[제7조 5항] 허위사실 유포", fine: 20000000, detention: 20, desc: "허위 사실 퍼뜨려 피해 유발" },
-                    { id: "off_7_7", name: "[제7조 7항] 거짓 진술", fine: 30000000, detention: 20, desc: "경찰 조사 중 거짓 진술" }
+                category: "[ 제 7조/8조 ] 사기/허위 신고죄",
+                crimes: [
+                    { name: "시민 대상 사기", fine: 20000000, jail: 20 },
+                    { name: "공무원 대상 사기", fine: 30000000, jail: 25 },
+                    { name: "공무원 사칭", fine: 100000000, jail: 25 },
+                    { name: "누명 씌우기", fine: 20000000, jail: 20 },
+                    { name: "허위사실 유포", fine: 20000000, jail: 20 },
+                    { name: "거짓 진술", fine: 30000000, jail: 20 },
+                    { name: "허위 자백 및 허위 신고", fine: 20000000, jail: 20 },
+                    { name: "타인에게 불이익 주기위한 허위신고", fine: 30000000, jail: 20 },
+                    { name: "허위 공무원 호출", fine: 30000000, jail: 20 },
+                    { name: "허위 팩션·시민 호출 및 도주", fine: 20000000, jail: 15 }
                 ]
             },
             {
-                category: "[ 제 8조 ] 허위 신고 및 허위 호출죄",
-                items: [
-                    { id: "off_8_1", name: "[제8조 1항] 허위 자백 및 허위 신고", fine: 20000000, detention: 20, desc: "거짓 자백 또는 존재하지 않는 사건 신고" },
-                    { id: "off_8_2", name: "[제8조 2항] 타인 불이익 목적 허위신고", fine: 30000000, detention: 20, desc: "특정인 처벌 목적 악의적 허위신고" },
-                    { id: "off_8_3", name: "[제8조 3항] 허위 공무원 호출", fine: 30000000, detention: 20, desc: "장난 또는 허위로 공무원 호출" },
-                    { id: "off_8_4", name: "[제8조 4항] 허위 팩션·시민 호출 및 도주", fine: 20000000, detention: 15, desc: "호출 후 도주 (블랙리스트 등재 가능)" }
-                ]
-            },
-            {
-                category: "[ 제 9조 ] 도주죄 (자동 연동 특수조항)",
-                items: [
-                    { id: "off_9_1", name: "[제9조 1항] 공무집행 중 도주", fine: 30000000, detention: 10, desc: "죄목 고지 후 차량 하차 상태 도주" },
-                    { id: "off_9_2", name: "[제9조 2항] 체포 상태(수갑) 도주", fine: 30000000, detention: 20, autoSelect: ["off_9_1"], desc: "9조 1항(10분) + 10분 추가 구금 (자동 연동)" }
+                category: "[ 제 9조 ] 도주죄",
+                crimes: [
+                    { name: "공무집행 중 도주", fine: 30000000, jail: 10 }
                 ]
             },
             {
                 category: "[ 제 10조 ] 범죄공연죄",
-                items: [
-                    { id: "off_10_1", name: "[제10조 1항] 불법행위 공개 언급", fine: 10000000, detention: 20, desc: "공개장소 불법물품/행위 언급" },
-                    { id: "off_10_2", name: "[제10조 2항] 불법무기 이용 협박", fine: 20000000, detention: 10, desc: "불법무기로 위협 및 공포 유발" }
+                crimes: [
+                    { name: "불법행위 공개 언급", fine: 10000000, jail: 20 },
+                    { name: "불법무기를 이용한 위협", fine: 20000000, jail: 10 }
                 ]
             },
             {
-                category: "[ 제 11조 ] 영업방해죄",
-                items: [
-                    { id: "off_11_1", name: "[제11조 1항] 영업방해", fine: 30000000, detention: 10, desc: "정상적 영업활동 고의 방해" },
-                    { id: "off_11_2", name: "[제11조 2항] 시민직 직업 활동 방해", fine: 30000000, detention: 10, autoSelect: ["off_11_1"], desc: "11조 1항 기본 적용" }
-                ]
-            },
-            {
-                category: "[ 제 12조 ] 공무집행방해 및 지시 불이행",
-                items: [
-                    { id: "off_12_1", name: "[제12조 1항] 공무집행방해", fine: 30000000, detention: 20, desc: "공무원 직무 집행 고의 방해" },
-                    { id: "off_12_2", name: "[제12조 2항] 공적 지시 불이행 / PM 불응", fine: 30000000, detention: 20, desc: "정당한 공적 지시 무시 / PM 3회 이상 불응" }
+                category: "[ 제 11조/12조 ] 업무/공무집행방해",
+                crimes: [
+                    { name: "영업방해", fine: 30000000, jail: 10 },
+                    { name: "공무집행방해", fine: 30000000, jail: 20 },
+                    { name: "공적 지시 불이행", fine: 30000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 13조 ] 공모죄",
-                items: [
-                    { id: "off_13_1", name: "[제13조 1항] 범죄 가담", fine: 10000000, detention: 20, desc: "범죄 직접 하지 않아도 도움 준 경우" },
-                    { id: "off_13_2", name: "[제13조 2항] 청부살인 요청", fine: 100000000, detention: 20, autoSelect: ["off_1_3"], desc: "청부살인(제1조 3항) 적용" },
-                    { id: "off_13_3", name: "[제13조 3항] 납치 요청 및 공모", fine: 50000000, detention: 20, autoSelect: ["off_5_1"], desc: "납치죄(제5조) 적용" }
+                crimes: [
+                    { name: "범죄 가담", fine: 10000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 14조 ] 뇌물죄",
-                items: [
-                    { id: "off_14_1", name: "[제14조 1항] 공무원에게 뇌물 제공", fine: 30000000, detention: 15, desc: "공무원에게 금전, 물품 등 제공" },
-                    { id: "off_14_2", name: "[제14조 2항] 공무원의 뇌물 수수", fine: 30000000, detention: 30, desc: "공무원이 뇌물 수수" }
+                crimes: [
+                    { name: "공무원에게 뇌물 제공", fine: 30000000, jail: 15 },
+                    { name: "공무원의 뇌물 수수", fine: 30000000, jail: 30 }
                 ]
             },
             {
                 category: "[ 제 15조 ] 명예훼손죄",
-                items: [
-                    { id: "off_15_1", name: "[제15조 1항] 시민 모욕", fine: 30000000, detention: 15, desc: "시민 대상 모욕적 언행" },
-                    { id: "off_15_2", name: "[제15조 2항] 공무원 모욕", fine: 50000000, detention: 20, desc: "공무 수행 중인 공무원 모욕" },
-                    { id: "off_15_3", name: "[제15조 3항] 시민 대상 지속적 모욕", fine: 30000000, detention: 20, desc: "동일 시민 2회 이상 반복 모욕" },
-                    { id: "off_15_4", name: "[제15조 4항] 공무원 대상 지속적 모욕", fine: 50000000, detention: 25, desc: "동일 공무원 2회 이상 반복 모욕" }
+                crimes: [
+                    { name: "시민 모욕", fine: 30000000, jail: 15 },
+                    { name: "공무원 모욕", fine: 50000000, jail: 20 },
+                    { name: "시민 대상 지속적 모욕", fine: 30000000, jail: 20 },
+                    { name: "공무원 대상 지속적 모욕", fine: 50000000, jail: 25 }
                 ]
             },
             {
                 category: "[ 제 16조 ] 증거인멸죄",
-                items: [
-                    { id: "off_16_1", name: "[제16조 1항] 증거인멸 및 증거훼손", fine: 30000000, detention: 20, desc: "증거 숨기거나 제거, 변조" },
-                    { id: "off_16_3", name: "[제16조 3항] 불심검문 중 물건 폐기", fine: 20000000, detention: 20, desc: "불심검문 중 물건 버림" }
+                crimes: [
+                    { name: "증거인멸 및 증거훼손", fine: 30000000, jail: 20 },
+                    { name: "불심검문 중 물건 폐기", fine: 20000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 17조 ] 협박죄",
-                items: [
-                    { id: "off_17_1", name: "[제17조 1항] 폭력을 이용한 협박", fine: 30000000, detention: 10, desc: "폭력으로 상대 위협" },
-                    { id: "off_17_2", name: "[제17조 2항] 무기·흉기를 이용한 협박", fine: 30000000, detention: 15, desc: "총기, 근접무기 등으로 협박" },
-                    { id: "off_17_5", name: "[제17조 5항] 근거리 음성·일반채팅 협박", fine: 10000000, detention: 15, desc: "10M~15M 이내 거리 협박" }
+                crimes: [
+                    { name: "폭력을 이용한 협박", fine: 30000000, jail: 10 },
+                    { name: "무기·흉기를 이용한 협박", fine: 30000000, jail: 15 },
+                    { name: "근거리 음성·일반채팅 협박", fine: 10000000, jail: 15 }
                 ]
             },
             {
                 category: "[ 제 18조 ] 도로교통법",
-                items: [
-                    { id: "off_18_1", name: "[제18조 1항] 신호위반", fine: 5000000, detention: 0, desc: "우회전 제외 신호 위반" },
-                    { id: "off_18_2", name: "[제18조 2항] 속도위반", fine: 5000000, detention: 0, desc: "일반 120km/h, 고속 200km/h 초과" },
-                    { id: "off_18_3", name: "[제18조 3항] 중앙선 및 정지선 침범", fine: 5000000, detention: 0, desc: "사륜 2바퀴, 이륜 1바퀴 침범" },
-                    { id: "off_18_4", name: "[제18조 4항] 역주행", fine: 7000000, detention: 0, desc: "반대 차선 진입 또는 지속 후진" },
-                    { id: "off_18_5", name: "[제18조 5항] 스턴트 행위", fine: 10000000, detention: 0, desc: "의도적 스턴트 운전" },
-                    { id: "off_18_6", name: "[제18조 6항] 인도 침범", fine: 5000000, detention: 0, desc: "차량이 인도 침범" },
-                    { id: "off_18_7", name: "[제18조 7항] 인도 주행", fine: 7000000, detention: 0, desc: "인도 위 지속 주행" },
-                    { id: "off_18_8", name: "[제18조 8항] 공공기물 파손", fine: 7000000, detention: 0, desc: "신호등, 가드레일 등 파손" },
-                    { id: "off_18_9", name: "[제18조 9항] 불법 유턴", fine: 7000000, detention: 0, desc: "금지 구역 유턴" },
-                    { id: "off_18_10", name: "[제18조 10항] 차량 소음 유발", fine: 7000000, detention: 0, desc: "경적, RPM, 브레이크 소음 유발" },
-                    { id: "off_18_11", name: "[제18조 11항] 난폭운전", fine: 50000000, detention: 25, desc: "교통법 1~9조 3건 이상 위반 시" },
-                    { id: "off_18_12", name: "[제18조 12항] 시민 차량 진로 방해", fine: 10000000, detention: 10, desc: "고의 가로막기 및 진로 차단" },
-                    { id: "off_18_13", name: "[제18조 13항] 공무원 차량 진로 방해", fine: 30000000, detention: 15, desc: "경찰, 구급차 등 이동 방해" },
-                    { id: "off_18_14", name: "[제18조 14항] 접촉사고", fine: 20000000, detention: 10, desc: "사고 발생 (합의금 최대 3천)" },
-                    { id: "off_18_15", name: "[제18조 15항] 뺑소니", fine: 50000000, detention: 20, desc: "사고 후 현장 이탈 및 도주" },
-                    { id: "off_18_16", name: "[제18조 16항] 오토바이 단체 주행", fine: 20000000, detention: 20, desc: "허가 없이 오토바이 3대 이상 주행" },
-                    { id: "off_18_17", name: "[제18조 17항] 시민 차량 파손", fine: 30000000, detention: 15, desc: "시민 차량 고의 파손" },
-                    { id: "off_18_18", name: "[제18조 18항] 공무원 차량 파손", fine: 50000000, detention: 20, desc: "공무원 차량 파손 및 위 승차" }
+                crimes: [
+                    { name: "신호위반", fine: 5000000, jail: 0 },
+                    { name: "속도위반", fine: 5000000, jail: 0 },
+                    { name: "중앙선 및 정지선 침범", fine: 5000000, jail: 0 },
+                    { name: "역주행", fine: 7000000, jail: 0 },
+                    { name: "스턴트 행위", fine: 10000000, jail: 0 },
+                    { name: "인도 침범", fine: 5000000, jail: 0 },
+                    { name: "인도 주행", fine: 7000000, jail: 0 },
+                    { name: "공공기물 파손", fine: 7000000, jail: 0 },
+                    { name: "불법 유턴", fine: 7000000, jail: 0 },
+                    { name: "차량 소음 유발", fine: 7000000, jail: 0 },
+                    { name: "난폭운전 (3건 이상)", fine: 50000000, jail: 25 },
+                    { name: "시민 차량 진로 방해", fine: 10000000, jail: 10 },
+                    { name: "공무원 차량 진로 방해", fine: 30000000, jail: 15 },
+                    { name: "접촉사고", fine: 20000000, jail: 10 },
+                    { name: "뺑소니", fine: 50000000, jail: 20 },
+                    { name: "오토바이 단체 주행", fine: 20000000, jail: 20 },
+                    { name: "시민 차량 파손", fine: 30000000, jail: 15 },
+                    { name: "공무원 차량 파손", fine: 50000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 20조 ] 항공법",
-                items: [
-                    { id: "off_20_2", name: "[제20조 2항] 무허가 항공 운행", fine: 80000000, detention: 20, desc: "허가 없는 항공기 운행" },
-                    { id: "off_20_5", name: "[제20조 5항] 저공비행", fine: 100000000, detention: 20, desc: "메이즈 빌딩 중간 높이 이하 비행" }
+                crimes: [
+                    { name: "무허가 항공 운행", fine: 80000000, jail: 20 },
+                    { name: "저공비행", fine: 100000000, jail: 20 }
                 ]
             },
             {
                 category: "[ 제 21조 ] 사유지법",
-                items: [
-                    { id: "off_21_1", name: "[제21조 1항] 시민 사유지 무단 침입", fine: 20000000, detention: 10, desc: "시민 사유지 허가 없는 침입" },
-                    { id: "off_21_2", name: "[제21조 2항] 공무원 사유지 무단 침입", fine: 50000000, detention: 20, desc: "공무 시설 및 사유지 무단 침입" },
-                    { id: "off_21_3", name: "[제21조 3항] 타팩션 사유지 무단 침입", fine: 20000000, detention: 15, desc: "타 팩션 건물 무단 침입" }
+                crimes: [
+                    { name: "시민 사유지 무단 침입", fine: 20000000, jail: 10 },
+                    { name: "공무원 사유지 무단 침입", fine: 50000000, jail: 20 },
+                    { name: "타팩션 사유지 무단 침입", fine: 20000000, jail: 15 }
                 ]
-            }
-        ];
-
-        const storyLaws = [
+            },
             {
-                category: "스토리 RP 강도/털이 사건 (패배 벌금)",
-                items: [
-                    { id: "st_atm", name: "ATM 강도 패배", fine: 150000000, detention: 15, minDetention: 0, desc: "최소구금 없음" },
-                    { id: "st_house", name: "빈집털이 패배", fine: 100000000, detention: 15, minDetention: 0, desc: "최소구금 없음" },
-                    { id: "st_store", name: "편의점 털이 패배", fine: 150000000, detention: 20, minDetention: 0, desc: "최소구금 없음" },
-                    { id: "st_bank", name: "북부은행 털이 패배", fine: 200000000, detention: 25, minDetention: 5, desc: "★ 최소구금 5분 필수" },
-                    { id: "st_chicken", name: "닭공장 털이 패배", fine: 300000000, detention: 30, minDetention: 5, desc: "★ 최소구금 5분 필수" },
-                    { id: "st_airport", name: "중부공항 RP 강도 패배", fine: 50000000, detention: 10, minDetention: 5, desc: "★ 최소구금 5분 필수" },
-                    { id: "st_military", name: "군사기지 RP 강도 패배", fine: 200000000, detention: 30, minDetention: 5, desc: "★ 최소구금 5분 필수" }
+                category: "[ 특수 RP / 강도 ] (최소 구금 5분 규정 적용 안내)",
+                crimes: [
+                    { name: "ATM 털이", fine: 150000000, jail: 15 },
+                    { name: "빈집털이", fine: 100000000, jail: 15 },
+                    { name: "편의점 털이", fine: 150000000, jail: 20 },
+                    { name: "보석상 털이", fine: 250000000, jail: 25, isSpecial: true },
+                    { name: "남부은행 털이", fine: 400000000, jail: 30, isSpecial: true },
+                    { name: "북부은행 털이", fine: 200000000, jail: 25, isSpecial: true },
+                    { name: "닭공장 털이", fine: 300000000, jail: 30, isSpecial: true },
+                    { name: "도주RP", fine: 500000000, jail: 20 },
+                    { name: "즉흥RP", fine: 200000000, jail: 25 },
+                    { name: "수배RP 참여자", fine: 300000000, jail: 20 },
+                    { name: "영장RP", fine: 200000000, jail: 30 },
+                    { name: "휴메인연구소RP", fine: 800000000, jail: 60, isSpecial: true },
+                    { name: "남부공항 RP", fine: 200000000, jail: 30, isSpecial: true },
+                    { name: "군사기지 RP", fine: 200000000, jail: 30, isSpecial: true },
+                    { name: "스타디움 RP", fine: 50000000, jail: 10 },
+                    { name: "중부공항 RP", fine: 50000000, jail: 10 }
                 ]
             }
         ];
 
-        let selectedLaws = new Set();
-        let currentTab = 'official';
-
-        // Render Laws
-        function renderLaws() {
-            const officialContainer = document.getElementById('officialLawContainer');
-            const storyContainer = document.getElementById('storyLawContainer');
-
-            officialContainer.innerHTML = buildLawHTML(officialLaws);
-            storyContainer.innerHTML = buildLawHTML(storyLaws);
+        // Format Currency Helper
+        function formatCurrency(num) {
+            return num.toLocaleString() + "원";
         }
 
-        function buildLawHTML(lawData) {
-            return lawData.map(cat => `
-                <div class="law-category">
-                    <div class="law-category-title">${cat.category}</div>
-                    ${cat.items.map(item => `
-                        <div class="law-item">
-                            <input type="checkbox" id="${item.id}" onchange="handleSelect('${item.id}')" ${selectedLaws.has(item.id) ? 'checked' : ''}>
-                            <div class="law-details">
-                                <div class="law-title">
-                                    ${item.name}
-                                    ${item.autoSelect ? '<span class="badge badge-link">자동연동 포함</span>' : ''}
-                                </div>
-                                <div class="law-desc">${item.desc}</div>
-                                <div class="law-penalty">
-                                    ${item.badRp ? '<span class="bad-rp">[BAD-RP 처벌]</span>' : `벌금: ${formatMoney(item.fine)} / 구금: ${item.detention}분`}
-                                </div>
-                            </div>
+        // Initialize DOM Elements
+        const container = document.getElementById('crime-container');
+        const finalFineEl = document.getElementById('final-fine');
+        const finalJailEl = document.getElementById('final-jail');
+        const rawFineEl = document.getElementById('raw-fine');
+        const rawJailEl = document.getElementById('raw-jail');
+        const jailWarningEl = document.getElementById('jail-warning');
+        
+        const newbieCheck = document.getElementById('newbie-check');
+        const bailRadios = document.getElementsByName('bail-type');
+        const customBailContainer = document.getElementById('custom-bail-container');
+        const customBailInput = document.getElementById('custom-bail-input');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Render UI
+        lawData.forEach((section, sIndex) => {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = "bg-white p-6 rounded-3xl border border-gray-200 shadow-sm";
+            
+            const title = document.createElement('h3');
+            title.className = "text-lg font-bold mb-4 text-brand-dark";
+            title.textContent = section.category;
+            sectionDiv.appendChild(title);
+
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+
+            section.crimes.forEach((crime, cIndex) => {
+                const label = document.createElement('label');
+                label.className = "relative flex cursor-pointer";
+                
+                const idStr = `crime-${sIndex}-${cIndex}`;
+                
+                label.innerHTML = `
+                    <input type="checkbox" id="${idStr}" class="crime-checkbox sr-only" data-fine="${crime.fine}" data-jail="${crime.jail}" data-special="${crime.isSpecial ? 'true' : 'false'}">
+                    <div class="w-full flex justify-between items-center p-4 rounded-xl border border-gray-200 bg-white transition-all hover:border-brand-accent">
+                        <div>
+                            <p class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                                ${crime.name}
+                                ${crime.isSpecial ? '<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-600 text-[10px] uppercase font-black">특수</span>' : ''}
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">${formatCurrency(crime.fine)} / ${crime.jail}분</p>
                         </div>
-                    `).join('')}
-                </div>
-            `).join('');
-        }
-
-        function switchTab(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-
-            if (tab === 'official') {
-                document.querySelectorAll('.tab-btn')[0].classList.add('active');
-                document.getElementById('official').classList.add('active');
-                document.getElementById('bailSection').style.display = 'block';
-                document.getElementById('peopleCounter').style.display = 'none'; // 공무원 법률: 인원수 입력란 숨김
-            } else {
-                document.querySelectorAll('.tab-btn')[1].classList.add('active');
-                document.getElementById('story').classList.add('active');
-                document.getElementById('bailSection').style.display = 'none';
-                document.getElementById('peopleCounter').style.display = 'flex'; // 스토리 RP: 인원수 입력란 표시
-                document.getElementById('bailCheckbox').checked = false;
-                toggleBail();
-            }
-            calculateTotal();
-        }
-
-        function handleSelect(id) {
-            const checkbox = document.getElementById(id);
-            const allItems = [...officialLaws, ...storyLaws].flatMap(c => c.items);
-            const item = allItems.find(i => i.id === id);
-
-            if (checkbox.checked) {
-                selectedLaws.add(id);
-                // Check for autoSelect links (e.g., 9조 2항 -> 9조 1항)
-                if (item && item.autoSelect) {
-                    item.autoSelect.forEach(targetId => {
-                        selectedLaws.add(targetId);
-                        const targetBox = document.getElementById(targetId);
-                        if (targetBox) targetBox.checked = true;
-                    });
-                }
-            } else {
-                selectedLaws.delete(id);
-            }
-
-            calculateTotal();
-        }
-
-        function toggleBail() {
-            const checked = document.getElementById('bailCheckbox').checked;
-            const bailInputs = document.getElementById('bailInputs');
-            if (checked) {
-                bailInputs.classList.add('active');
-            } else {
-                bailInputs.classList.remove('active');
-            }
-            calculateTotal();
-        }
-
-        function calculateTotal() {
-            // 공무원 법률일 때는 인원수를 1명으로 고정, 스토리 RP일 때만 입력값 적용
-            const people = currentTab === 'official' ? 1 : (parseInt(document.getElementById('peopleCount').value) || 1);
-            const allItems = [...officialLaws, ...storyLaws].flatMap(c => c.items);
-
-            let perPersonFine = 0;
-            let perPersonDetention = 0;
-            let minDetentionLimit = 5; // Default minimum detention for official law
-            let hasBadRp = false;
-
-            const selectedListEl = document.getElementById('selectedList');
-            selectedListEl.innerHTML = '';
-
-            if (selectedLaws.size === 0) {
-                selectedListEl.innerHTML = '<div style="color: #999; text-align: center; font-size: 0.85rem; padding: 20px 0;">선택된 항목이 없습니다.</div>';
-            }
-
-            selectedLaws.forEach(id => {
-                const item = allItems.find(i => i.id === id);
-                if (item) {
-                    perPersonFine += item.fine;
-                    perPersonDetention += item.detention;
-                    if (item.badRp) hasBadRp = true;
-
-                    // Story RP specific min detention logic
-                    if (currentTab === 'story' && item.minDetention !== undefined) {
-                        minDetentionLimit = Math.max(minDetentionLimit, item.minDetention);
-                    }
-
-                    // Append to selected UI list
-                    const div = document.createElement('div');
-                    div.className = 'selected-item';
-                    div.innerHTML = `
-                        <span>${item.name}</span>
-                        <span>${item.badRp ? 'BAD-RP' : formatMoney(item.fine) + ' / ' + item.detention + '분'}</span>
-                    `;
-                    selectedListEl.appendChild(div);
-                }
+                        <div class="check-icon opacity-0 transition-opacity text-brand-accent">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(label);
             });
 
-            // 최대 구금시간 제한 (160분)
-            if (perPersonDetention > 160) {
-                perPersonDetention = 160;
-            }
+            sectionDiv.appendChild(grid);
+            container.appendChild(sectionDiv);
+        });
 
-            // Bail Calculation (1 min = 5,000,000 KRW, Min detention 5 min cannot be bailed out)
-            const isBailActive = document.getElementById('bailCheckbox').checked && currentTab === 'official';
-            let bailMinutes = parseInt(document.getElementById('bailMinutes').value) || 0;
-            
-            // Max bail-able minutes
-            const maxBailableMinutes = Math.max(0, perPersonDetention - minDetentionLimit);
-            
-            if (bailMinutes > maxBailableMinutes) {
-                bailMinutes = maxBailableMinutes;
-                document.getElementById('bailMinutes').value = bailMinutes;
-            }
-
-            const perPersonBail = bailMinutes * 5000000;
-            const perPersonFinalDetention = perPersonDetention - bailMinutes;
-
-            // UI Updates
-            document.getElementById('perPersonFine').innerText = formatMoney(perPersonFine);
-            document.getElementById('perPersonDetention').innerText = perPersonDetention + ' 분';
-            
-            if (isBailActive && bailMinutes > 0) {
-                document.getElementById('perPersonBailRow').style.display = 'flex';
-                document.getElementById('perPersonBail').innerText = formatMoney(perPersonBail);
-                document.getElementById('perPersonFinalDetentionRow').style.display = 'flex';
-                document.getElementById('perPersonFinalDetention').innerText = perPersonFinalDetention + ' 분';
-
-                document.getElementById('totalBailRow').style.display = 'flex';
-                document.getElementById('totalBail').innerText = formatMoney(perPersonBail * people);
-            } else {
-                document.getElementById('perPersonBailRow').style.display = 'none';
-                document.getElementById('perPersonFinalDetentionRow').style.display = 'none';
-                document.getElementById('totalBailRow').style.display = 'none';
-            }
-
-            document.getElementById('totalFine').innerText = formatMoney(perPersonFine * people);
-            document.getElementById('totalDetention').innerText = (isBailActive ? perPersonFinalDetention : perPersonDetention) + ' 분';
-
-            if (hasBadRp) {
-                document.getElementById('badRpRow').style.display = 'flex';
-            } else {
-                document.getElementById('badRpRow').style.display = 'none';
-            }
-        }
-
-        function formatMoney(amount) {
-            if (amount === 0) return "0 원";
-            if (amount >= 100000000) {
-                const uk = Math.floor(amount / 100000000);
-                const remainder = amount % 100000000;
-                if (remainder === 0) return uk + "억 원";
-                return uk + "억 " + (remainder / 10000).toLocaleString() + "만원";
-            }
-            return (amount / 10000).toLocaleString() + "만원";
-        }
-
-        function resetAll() {
-            selectedLaws.clear();
-            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-            document.getElementById('peopleCount').value = 1;
-            document.getElementById('bailMinutes').value = 0;
-            calculateTotal();
-        }
-
-        function filterLaws() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const categories = document.querySelectorAll('.law-category');
-
-            categories.forEach(cat => {
-                const items = cat.querySelectorAll('.law-item');
-                let catHasMatch = false;
-
-                items.forEach(item => {
-                    const text = item.innerText.toLowerCase();
-                    if (text.includes(query)) {
-                        item.style.display = 'flex';
-                        catHasMatch = true;
-                    } else {
-                        item.style.display = 'none';
-                    }
-                });
-
-                if (catHasMatch) {
-                    cat.style.display = 'block';
+        // Event Listeners
+        document.querySelectorAll('.crime-checkbox').forEach(cb => {
+            cb.addEventListener('change', calculate);
+        });
+        newbieCheck.addEventListener('change', calculate);
+        bailRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.value === 'custom') {
+                    customBailContainer.classList.remove('hidden');
                 } else {
-                    cat.style.display = 'none';
+                    customBailContainer.classList.add('hidden');
+                }
+                calculate();
+            });
+        });
+        customBailInput.addEventListener('input', calculate);
+
+        resetBtn.addEventListener('click', () => {
+            document.querySelectorAll('.crime-checkbox').forEach(cb => cb.checked = false);
+            newbieCheck.checked = false;
+            bailRadios[0].checked = true; // Set to "none"
+            customBailContainer.classList.add('hidden');
+            customBailInput.value = 0;
+            calculate();
+        });
+
+        // Core Calculation Logic
+        function calculate() {
+            let totalRawFine = 0;
+            let totalRawJail = 0;
+            let hasSpecial = false;
+
+            // 1. 선택된 항목 합산
+            document.querySelectorAll('.crime-checkbox:checked').forEach(cb => {
+                totalRawFine += parseInt(cb.dataset.fine);
+                totalRawJail += parseInt(cb.dataset.jail);
+                if (cb.dataset.special === 'true') {
+                    hasSpecial = true;
                 }
             });
+
+            // 원본 값 표기
+            rawFineEl.textContent = formatCurrency(totalRawFine);
+            rawJailEl.textContent = totalRawJail + "분";
+
+            // 2. 최대 구금 시간 160분 제한 적용
+            let effectiveJail = totalRawJail;
+            if (effectiveJail > 160) {
+                effectiveJail = 160;
+                jailWarningEl.classList.remove('hidden');
+            } else {
+                jailWarningEl.classList.add('hidden');
+            }
+
+            // 3. 뉴비 할인 적용 여부 (할인율 50%)
+            const isNewbie = newbieCheck.checked;
+            const discountRate = isNewbie ? 0.5 : 1;
+
+            let finalFine = totalRawFine * discountRate;
+            let finalJail = effectiveJail;
+            
+            // 4. 보석금 계산 로직
+            const BAIL_COST_PER_MIN = 5000000;
+            const minJailRequired = hasSpecial ? 5 : 0;
+            const maxBailableMins = Math.max(0, effectiveJail - minJailRequired);
+
+            // 입력 필드 max값 실시간 조정
+            customBailInput.max = maxBailableMins;
+
+            let selectedBailType = 'none';
+            bailRadios.forEach(r => { if(r.checked) selectedBailType = r.value; });
+
+            let bailedMins = 0;
+
+            if (selectedBailType === 'full') {
+                bailedMins = maxBailableMins;
+            } else if (selectedBailType === 'custom') {
+                let inputVal = parseInt(customBailInput.value) || 0;
+                // 사용자가 깎을 수 있는 최대치를 초과해서 입력하면 자동 교정
+                if (inputVal > maxBailableMins) {
+                    inputVal = maxBailableMins;
+                    customBailInput.value = inputVal;
+                }
+                bailedMins = inputVal;
+            }
+
+            // 구금 시간 차감 및 보석금 비용 추가 (보석금 비용에도 뉴비 할인 적용)
+            finalJail -= bailedMins;
+            let totalBailCost = bailedMins * BAIL_COST_PER_MIN * discountRate;
+            
+            finalFine += totalBailCost;
+
+            // 최종 렌더링
+            finalFineEl.textContent = formatCurrency(finalFine);
+            finalJailEl.textContent = finalJail + "분";
         }
 
-        // Initialize
-        renderLaws();
+        // 초기 계산
+        calculate();
     </script>
 </body>
 </html>
